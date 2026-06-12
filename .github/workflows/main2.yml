@@ -1,0 +1,27 @@
+name: Docker Pull and Package
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Set up QEMU (for ARM64)
+      uses: docker/setup-qemu-action@v3
+
+    - name: Pull and Save Image
+      run: |
+        docker pull --platform linux/arm64 quay.io/jd_xllm/xllm-ai:xllm-dev-a3-arm-cann9-20260605
+        docker save quay.io/jd_xllm/xllm-ai:xllm-dev-a3-arm-cann9-20260605 | gzip > xllm-ai.tar.gz
+
+    - name: Upload to CowTransfer (国内奶牛快传中转)
+      run: |
+        # 下载官方传输工具并上传
+        curl -sL https://git.io/cowtransfer | bash
+        ./cowtransfer-cli --silent ./xllm-ai.tar.gz > cow_link.txt
+        
+        echo "========================================"
+        echo "复制下方链接到浏览器，国内满速下载："
+        cat cow_link.txt
+        echo "========================================"
