@@ -1,0 +1,29 @@
+name: Docker Pull and Package
+
+on:
+  workflow_dispatch: # 允许你手动点击按钮触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Set up QEMU (for ARM64)
+      uses: docker/setup-qemu-action@v3
+
+    - name: Pull and Save Image
+      run: |
+        # 强行拉取 ARM64 版本的镜像
+        docker pull --platform linux/arm64 quay.io/jd_xllm/xllm-ai:xllm-dev-a3-arm-cann9-20260605
+        
+        # 打包并压缩，减小体积
+        docker save quay.io/jd_xllm/xllm-ai:xllm-dev-a3-arm-cann9-20260605 | gzip > xllm-ai.tar.gz
+
+    - name: Upload to Transfer.sh
+      run: |
+        # 将打包好的文件上传到免费的不限速临时网盘
+        echo "开始上传到临时网盘..."
+        curl --upload-file ./xllm-ai.tar.gz https://transfer.sh/xllm-ai.tar.gz > download_link.txt
+        echo "----------------------------------------"
+        echo "你的下载链接在下方："
+        cat download_link.txt
+        echo "----------------------------------------"
