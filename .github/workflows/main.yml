@@ -1,7 +1,7 @@
 name: Docker Pull and Package
 
 on:
-  workflow_dispatch: # 允许你手动点击按钮触发
+  workflow_dispatch:
 
 jobs:
   build:
@@ -18,12 +18,9 @@ jobs:
         # 打包并压缩，减小体积
         docker save quay.io/jd_xllm/xllm-ai:xllm-dev-a3-arm-cann9-20260605 | gzip > xllm-ai.tar.gz
 
-    - name: Upload to Transfer.sh
-      run: |
-        # 将打包好的文件上传到免费的不限速临时网盘
-        echo "开始上传到临时网盘..."
-        curl --upload-file ./xllm-ai.tar.gz https://transfer.sh/xllm-ai.tar.gz > download_link.txt
-        echo "----------------------------------------"
-        echo "你的下载链接在下方："
-        cat download_link.txt
-        echo "----------------------------------------"
+    - name: Upload to GitHub Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: xllm-image-package  # 下载时的压缩包名字
+        path: ./xllm-ai.tar.gz    # 上传的文件路径
+        retention-days: 1         # 在 GitHub 保留 1 天，过期自动删除
